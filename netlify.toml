@@ -1,0 +1,4 @@
+# The game is already built and committed, so Netlify only has to serve it.
+[build]
+  command = "echo 'Nothing to build'"
+  publish = "web/dist"
