@@ -15,8 +15,9 @@ function tone(f0,dur,parts,noise=0,atk=.003){const sr=C.sampleRate,n=dur*sr|0,b=
 function bus(g){music=C.createGain();mv=C.createGain();md=C.createGain();music.connect(master);mv.connect(verb);md.connect(delay);setV(g)}
 function setV(g){for(const n of[music,mv,md])n.gain.value=g}
 const wait=()=>new Promise(r=>setTimeout(r));
-export async function init(ctx){if(C)return;C=ctx||new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+export async function init(ctx){if(C)return;
+  if(!ctx)try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // before the context exists, so the ring switch can't silence it
+  C=ctx||new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
   if(C.resume)C.resume();
   master=C.createGain();master.gain.value=muted?0:.9;const lim=C.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.22;master.connect(lim);lim.connect(C.destination);
   fx=C.createGain();fx.gain.value=.85;fx.connect(master);
@@ -90,7 +91,9 @@ export const sfx={
   ignite(){if(!ready)return;const t=now();play(buf.taiko,0,t,1.1,{out:fx});play(buf.brown,0,t,1,{dur:.3,atk:.05,rel:2.5,out:fx,send:.6});sfx.shine()}
 };
 export function mute(m){muted=m;if(C)master.gain.setTargetAtTime(m?0:.9,C.currentTime,.05)}
-export function pause(p){if(C){p?C.suspend():C.resume()}}
-export function poke(){if(C&&C.state!=='running')C.resume()}
+export function pause(p){held=p;if(C){p?C.suspend():C.resume()}}
+let held=false;
+export function poke(){if(C&&C.state!=='running'&&!held)C.resume().catch(()=>{})}
+export const status=()=>({state:C?C.state:'none',song:cur,ready});
 // offline render of one cue, for checking levels
 export async function renderCue(name,sec){const o=new OfflineAudioContext(2,44100*sec,44100);o.resume=null;await init(o);setV(VOL[name]);cur=name;step=0;t0=.05;level=.9;tick(sec);return o.startRendering()}

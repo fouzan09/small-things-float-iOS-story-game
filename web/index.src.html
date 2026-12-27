@@ -47,6 +47,7 @@ button:focus-visible{outline:2px solid var(--f);outline-offset:4px}button:disabl
 .scr{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:max(22px,env(safe-area-inset-top)) var(--in) max(22px,env(safe-area-inset-bottom)) max(7vw,var(--in))}.scr.on{opacity:1;visibility:visible}
 .scr h1{font-weight:400;font-size:clamp(54px,13.5vmin,128px);line-height:.92;margin-bottom:.32em;max-width:5.2em;text-shadow:0 2px 34px rgba(5,7,20,.6)}
 .scr h2{font-weight:400;font-size:clamp(36px,7vmin,60px);line-height:1.05;margin-bottom:.35em}.scr button{font-size:23px;text-shadow:0 1px 12px rgba(0,0,0,.7)}.scr .mn{font-size:32px;color:var(--f)}.row{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px}.row button{font-size:18px;opacity:.85}
+#tap{display:none}.gate .menu{visibility:hidden}.gate #tap{display:flex;position:absolute;inset:0;width:100%;height:100%;align-items:flex-end;justify-content:center;padding-bottom:calc(13vh + env(safe-area-inset-bottom));font-size:26px;color:var(--f);animation:tp 1.7s ease-in-out infinite alternate}@keyframes tp{from{color:rgba(255,179,92,.45)}to{color:#ffe2b8}}
 #title{background:linear-gradient(90deg,rgba(5,7,16,.5),transparent 60%)}
 #pause,#chapters,#letters,#over,#privacy{background:rgba(5,7,14,.78)}#ll,#pv{overflow-y:auto;max-width:34em;width:100%;-webkit-overflow-scrolling:touch;touch-action:pan-y;flex:0 1 auto}#ll p{font:26px/1.35 "La Belle Aurore",cursive;padding:9px 0}#ll .no{font:17px/1.4 "IM Fell English",serif;opacity:.5}#pv p{padding:6px 0}
 #cl{display:flex;flex-direction:column;align-items:flex-start}#ed{font-size:clamp(60px,14vmin,120px);line-height:1}
@@ -62,13 +63,13 @@ button:focus-visible{outline:2px solid var(--f);outline-offset:4px}button:disabl
 <div id="cred"><span id="cs"></span><b id="cb"></b></div>
 <div id="cap" role="status"></div><div id="hint"></div><div id="letter"><span id="lt"></span></div>
 <button id="skip">Skip</button>
-<section id="title" class="scr"><h1>Small Things Float</h1><div><button id="go" class="mn">Begin</button><br><button id="endless" hidden>The Long Night</button><div class="row" style="margin-top:0"><button id="chs">Chapters</button><button id="lts">Letters</button><button class="snd">Sound on</button><button class="calm">Motion full</button><button id="priv">Privacy</button></div></div></section>
+<section id="title" class="scr"><h1>Small Things Float</h1><button id="tap">Tap to start</button><div class="menu"><button id="go" class="mn">Begin</button><br><button id="endless" hidden>The Long Night</button><div class="row" style="margin-top:0"><button id="chs">Chapters</button><button id="lts">Letters</button><button class="snd">Sound on</button><button class="calm">Motion full</button><button id="priv">Privacy</button></div></div></section>
 <section id="chapters" class="scr"><h2>Chapters</h2><div id="cl"></div><div class="row"><button class="back">Back</button></div></section>
 <section id="letters" class="scr"><h2>His letters</h2><div id="ll"></div><div class="row"><button class="back">Back</button></div></section>
 <section id="privacy" class="scr"><h2>Privacy</h2><div id="pv"><p>This game collects nothing. It has no accounts, adverts, analytics or purchases, and it never connects to the internet.</p><p>Your progress is saved on this device only. Deleting the game deletes it.</p></div><div class="row"><button class="back">Back</button></div></section>
 <section id="pause" class="scr"><h2>Resting on the water</h2><button id="res" class="mn">Carry on</button><button class="snd">Sound on</button><button class="calm">Motion full</button><button id="quit">Back to the start</button></section>
 <section id="over" class="scr"><h2>The Long Night</h2><div id="ed"></div><p id="eb"></p><button id="again" class="mn">Light it again</button><button class="back">Back</button></section>
-<section id="end" class="scr"><h2>Leave a light on for someone.</h2><p id="fin"></p><p id="by" style="opacity:.75"></p><button class="back mn">Back to the water</button></section>
+<section id="end" class="scr"><h2>Leave a light on for someone.</h2><p id="fin"></p><button class="back mn">Back to the water</button></section>
 <div id="load"><p>Folding the boat</p></div>
 <script type="module">/*GAME*/</script>
 </body></html>

@@ -8,7 +8,7 @@ const $=i=>document.getElementById(i),DEV=/dev/.test(location.search)||window.__
 const native=m=>{try{window.webkit.messageHandlers.game.postMessage(m)}catch(e){}};
 const hap=k=>native({haptic:k});
 // ---- save
-let save={ch:0,done:false,letters:[],best:0,lit:0,mute:false,calm:false};
+let save={seen:false,ch:0,done:false,letters:[],best:0,lit:0,mute:false,calm:false};
 try{Object.assign(save,window.__SAVE||JSON.parse(localStorage.getItem('stf')||'{}'))}catch(e){}
 const store=()=>{const j=JSON.stringify(save);try{localStorage.setItem('stf',j)}catch(e){}native({save:j})};
 
@@ -40,7 +40,7 @@ vec3 c=mix(vec3(1.,.27,.04),vec3(1.,.78,.36),smoothstep(1.,.2,d))*mix(1.25,.8,p.
   whale=new THREE.Mesh(GEO.whale,MAT.whale);whale.castShadow=true;whale.visible=false;whale.frustumCulled=false;scene.add(whale);
   glow=points(1100);rain=mkRain();motes=mkMotes();birds=mkBirds();
   g.ridges={};
-  resize();addEventListener('resize',resize);input();ui();
+  resize();addEventListener('resize',resize);input();ui();sound();
   look(S.CH[4]);title();
   $('load').classList.add('off');
   if(!DEV)requestAnimationFrame(loop);else window.__g={g,sim,draw,S,A,CH:S.CH,startChapter,opening,prologue,dawn,arrive,title,bot,resize,darkness,get L(){return L},post,cam,save,U,skipTo:t=>{for(let i=0;i<t*30;i++)sim(1/30)}};
@@ -113,7 +113,7 @@ function title(){reset();look(S.CH[4]);L=build(4,1);clearWorld();L.slip=[];g.sta
 // Opening credits: five short shots cut to the music, then silence
 const makeJel=c=>{const r=rng(5);g.jel=Array.from({length:26},()=>({x:(r()*2-1)*34,y:4+r()*13,z:40+r()*c.len,s:.8+r()*1.7,ph:r()*6}));g.jel.forEach(j=>{if(Math.abs(j.x)<7)j.y+=4})};
 function cred(i){const e=$('cred');if(i<0){e.className='';return}const[a,b,w]=S.OPENING[i];$('cs').textContent=a;$('cb').textContent=b;e.className='';void e.offsetWidth;e.className='on '+w+(i===0?' ident':'')}
-async function opening(){reset();show('');bars(true);g.state='cine';g.fade=1;fade(1);boat.visible=false;A.song(null,.3);A.ambience(0,0,0);const me=g.op={};skipBtn(()=>{g.op=null;prologue()});await A.whenReady();if(g.op!==me)return;
+async function opening(){save.seen=true;store();reset();show('');bars(true);g.state='cine';g.fade=1;fade(1);boat.visible=false;A.song(null,.3);A.ambience(0,0,0);const me=g.op={};skipBtn(()=>{g.op=null;prologue()});await A.whenReady();if(g.op!==me)return;
   let n=-1;const po=()=>cam.aspect<1;
   // [chapter look, distance along the level]
   const SH=[[4,0],[0,250],[1,226],[2,150],[3,300],[4,0]];
@@ -172,7 +172,7 @@ function dawn(){const lit=g.lit;reset();show('');bars(true);look(S.DAWN);L=build
   const r=rng(31);g.boats=Array.from({length:340},()=>{let x,z;do{x=(r()*2-1)*58;z=-(r()*170-14)}while(Math.hypot(x,(z-LZ)*1.1)<20||Math.hypot(x,z)<4);return{x,z,a:r()*6.3,s:.65+r()*.35}});boats.visible=true;A.song('dawn',.6);const T=lh.top+LZ*0;
   let cut=0;const shot=n=>{if(cut!==n){cut=n;post.first=true}};
   cine=t=>{if(t<13){shot(1);const k=t/13;camP.set(5-k*4,1.25+k*1.0,16-k*13);camL.set(1.5,3.5+k*2.5,LZ)}else if(t<24){shot(2);const k=(t-13)/11;camP.set(-26+k*20,9+k*2,-4-k*14);camL.set(-12+k*24,-1,-40)}else if(t<31){shot(3);const k=(t-24)/7;camP.set(17-k*4,3+k*19,LZ+27-k*4);camL.set(0,8+k*18,LZ)}else{shot(4);const k=(t-31)/15,a=.72-k*.16;camP.set(Math.sin(a)*(5.6+k*4),T-.5+k*1.2,LZ+Math.cos(a)*(5.6+k*4)+1);camL.set(-.3,T-1.1,LZ+1.9)}};
-  run([...lines(S.DAWN_SAY),[45.5,()=>fade(1,.8)],[48,()=>say(S.DEDICATION,4)],[53,()=>{save.done=true;save.ch=4;save.lit=Math.max(save.lit,lit);store();bars(false);$('fin').textContent=`You lit ${lit} lanterns and found ${save.letters.length} of his 15 letters.`;$('by').textContent='Created by '+S.CREATOR+'. A '+S.STUDIO+' game.';show('end')}]]);skipBtn(()=>{cues=cues.filter(c=>c[0]>47);cineT=52;fade(1,4)})}
+  run([...lines(S.DAWN_SAY),[45.5,()=>fade(1,.8)],[48,()=>say(S.DEDICATION,4)],[53,()=>{save.done=true;save.ch=4;save.lit=Math.max(save.lit,lit);store();bars(false);$('fin').textContent=`You lit ${lit} lanterns and found ${save.letters.length} of his 15 letters.`;show('end')}]]);skipBtn(()=>{cues=cues.filter(c=>c[0]>47);cineT=52;fade(1,4)})}
 
 // ---- simulation
 function spark(p,v=2,c=[2.4,1.1,.3],s=.13,life=1.4,gr=1.2){if(P.length<620)P.push({x:p.x,y:p.y,z:p.z,vx:(Math.random()-.5)*v*2,vy:Math.random()*v,vz:(Math.random()-.5)*v*2,c,s,l:life,m:life,gr})}
@@ -266,6 +266,11 @@ function loop(now){requestAnimationFrame(loop);const dt=(now-last)/1000;last=now
 function resize(){const w=innerWidth,h=innerHeight,pr=Math.min(devicePixelRatio||1,window.__PR||2)*scale;R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?clamp(64+(0.75-w/h)*22,58,74):47;cam.updateProjectionMatrix();const W=R.domElement.width,H=R.domElement.height;post.resize(W,H);water.rt.setSize(W*.5|0,H*.5|0);const k=H/(2*Math.tan(cam.fov*Math.PI/360));glow.material.uniforms.uH.value=k;motes.material.uniforms.uH.value=k}
 
 // ---- input and menus
+// Phones only allow sound after a touch, so the first screen asks for one. The iOS app is allowed to start by itself.
+function sound(){const app=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.game);
+  for(const e of['touchend','pointerup','click','keydown'])document.addEventListener(e,()=>A.poke(),true);
+  const t=$('title');if(app||save.mute){if(app)A.init().catch(()=>{});return}
+  t.classList.add('gate');$('tap').onclick=()=>{t.classList.remove('gate');A.init().catch(()=>{});A.poke()}}
 function input(){const c=$('c');let id=null,lx=0,sx=0,sy=0,t0=0,mv=0;
   c.addEventListener('pointerdown',e=>{A.poke();if(id!==null)return;id=e.pointerId;try{c.setPointerCapture(id)}catch(_){}lx=sx=e.clientX;sy=e.clientY;t0=performance.now();mv=0;g.holding=true;if(g.letT>0&&g.letT<4.6)closeLetter()});
   c.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const d=e.clientX-lx;lx=e.clientX;mv=Math.max(mv,Math.hypot(e.clientX-sx,e.clientY-sy));if(g.state==='play'&&mv>7){g.tx=clamp(g.tx+d*34/Math.min(innerWidth,680),-14.5,14.5);g.steered=true}});
@@ -277,7 +282,7 @@ function menu(on){if(!['play','cine','out'].includes(g.state)&&!paused)return;pa
 function toggles(){document.querySelectorAll('.snd').forEach(b=>b.textContent=save.mute?'Sound off':'Sound on');document.querySelectorAll('.calm').forEach(b=>b.textContent=save.calm?'Motion reduced':'Motion full')}
 function ui(){const on=(id,f)=>$(id).addEventListener('click',()=>{A.init().catch(()=>{});A.poke();f()});
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&save.calm===false&&!save.ch)save.calm=true;A.mute(save.mute);toggles();
-  on('go',()=>{if(save.ch>0&&!save.done){g.lit=save.run||0;startChapter(save.ch)}else opening()});on('chs',()=>{const o=$('cl');o.innerHTML='';const b0=document.createElement('button');b0.textContent='Prologue';b0.onclick=prologue;const bo=document.createElement('button');bo.textContent='Opening';bo.onclick=opening;o.append(bo,b0);S.CH.forEach((c,i)=>{const b=document.createElement('button');const open=i<=save.ch||save.done;b.textContent=c.name;b.disabled=!open;b.onclick=()=>{if(i===save.ch)g.lit=save.run||0;startChapter(i)};o.append(b)});if(save.done){const b=document.createElement('button');b.textContent='Morning';b.onclick=()=>dawn();o.append(b)}show('chapters')});
+  on('go',()=>{if(save.ch>0&&!save.done){g.lit=save.run||0;startChapter(save.ch)}else if(save.seen)prologue();else opening()});on('chs',()=>{const o=$('cl');o.innerHTML='';const b0=document.createElement('button');b0.textContent='Prologue';b0.onclick=prologue;const bo=document.createElement('button');bo.textContent='Opening';bo.onclick=opening;o.append(bo,b0);S.CH.forEach((c,i)=>{const b=document.createElement('button');const open=i<=save.ch||save.done;b.textContent=c.name;b.disabled=!open;b.onclick=()=>{if(i===save.ch)g.lit=save.run||0;startChapter(i)};o.append(b)});if(save.done){const b=document.createElement('button');b.textContent='Morning';b.onclick=()=>dawn();o.append(b)}show('chapters')});
   on('lts',()=>{const o=$('ll');o.innerHTML='';S.CH.forEach((c,i)=>c.letters.forEach((t,j)=>{const p=document.createElement('p'),h=save.letters.includes(i*3+j);p.textContent=h?t:'Still out there, in '+c.name+'.';p.className=h?'':'no';o.append(p)}));show('letters')});
   on('endless',()=>{g.dist=0;startChapter(0,1)});for(const b of document.querySelectorAll('.back'))b.onclick=()=>title();
   on('again',()=>{g.dist=0;startChapter(0,1)});$('pz').onclick=()=>menu();$('res').onclick=()=>menu(false);$('quit').onclick=()=>{menu(false);title()};
