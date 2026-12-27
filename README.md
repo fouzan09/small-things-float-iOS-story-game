@@ -45,13 +45,7 @@ It watches its own frame rate and lowers its quality if a device struggles.
 
 ## Run it
 
-**On an iPhone or iPad** (iOS 16 or later, needs a Mac with Xcode 26 or later)
-
-1. Open `ios/SmallThingsFloat.xcodeproj`.
-2. Under Signing & Capabilities, choose your team and set your own bundle identifier.
-3. Pick your device and press Run.
-
-**In a browser**, open `web/dist/index.html`.
+Open `web/dist/index.html` in a browser.
 
 **After changing the code**
 
@@ -73,7 +67,7 @@ cp dist/index.html ../ios/SmallThingsFloat/Web/index.html
 | `web/src/models.js`, `textures.js` | Boats, whale, lighthouse and materials, all generated |
 | `web/src/audio.js` | The instruments and the score |
 | `ios/` | The native app: haptics, saves and the Xcode project |
-| `store/`, `site/` | App Store screenshots, listing and support pages |
+| `store/`, `site/` | Screenshots and support pages |
 
 </details>
 
