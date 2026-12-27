@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Small Things Float</title>
+<meta name="claude:search" content="A cinematic one-finger sailing game called Small Things Float. The player steers a folded paper boat carrying a candle across five night and dusk seascapes, lighting paper lanterns and collecting letters, on the way to a dark lighthouse. Story adventure and runner with original generated music.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+/*FONTS*/
+:root{color-scheme:dark;--p:#f4ead6;--f:#ffb35c;--in:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#05070d;color:var(--p);font:18px/1.45 "IM Fell English",Georgia,serif;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0 4px;min-height:44px;cursor:pointer;text-align:inherit}
+button:focus-visible{outline:2px solid var(--f);outline-offset:4px}button:disabled{opacity:.35}
+[hidden]{display:none!important}
+.bar{position:fixed;left:0;right:0;height:9vh;background:#000;transition:transform 1.2s cubic-bezier(.3,0,.1,1);pointer-events:none}
+.bar.t{top:0;transform:translateY(-100%)}.bar.b{bottom:0;transform:translateY(100%)}.cine .bar{transform:none}
+#cap,#hint,#card,#big{position:fixed;left:0;right:0;margin:auto;text-align:center;pointer-events:none;opacity:0;transition:opacity .9s;text-shadow:0 1px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.6);text-wrap:balance}
+#cap{bottom:calc(13vh + env(safe-area-inset-bottom));font-size:clamp(21px,3.1vmin + 9px,34px);line-height:1.3;max-width:min(88vw,21em)}
+#hint{bottom:calc(6vh + 14px + env(safe-area-inset-bottom));font-size:18px;color:var(--f);max-width:min(86vw,24em);animation:br 2.6s ease-in-out infinite alternate}@keyframes br{to{color:#fff0d8}}
+.cine #hint{bottom:calc(2vh + env(safe-area-inset-bottom))}
+#card{top:24vh;font-size:clamp(38px,8.4vmin,76px);line-height:1.05;max-width:92vw}
+#big{top:50%;transform:translateY(-58%);font-size:clamp(50px,12vmin,120px);line-height:.98;max-width:92vw;transition-duration:2s}
+.on#cap,.on#hint,.on#card,.on#big{opacity:1}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}#hud.on{opacity:1}
+.tl{position:absolute;left:var(--in);top:max(18px,calc(env(safe-area-inset-top) + 6px));display:flex;gap:14px;align-items:center;font-size:22px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.cd{width:11px;height:54px;border-radius:3px 3px 1px 1px;background:rgba(244,234,214,.22);overflow:hidden;box-shadow:0 0 0 1px rgba(5,7,13,.35)}#fl{height:100%;background:linear-gradient(#ffd9a0,#ff9a3d);transform-origin:bottom}
+.low .cd{animation:lo .5s ease-in-out infinite alternate}@keyframes lo{to{box-shadow:0 0 14px 3px #ff5a2a}}
+#sl{display:flex;gap:5px}#sl i{width:17px;height:12px;border:1.5px solid rgba(244,234,214,.6);transform:rotate(-7deg)}#sl .got{background:var(--p);border-color:var(--p)}
+#pz{position:absolute;right:calc(var(--in) - 8px);top:max(12px,env(safe-area-inset-top));width:48px;height:48px;pointer-events:auto;display:grid;place-items:center}#pz::before{content:"";width:13px;height:18px;border:solid var(--p);border-width:0 4px}
+#chain{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:42px;color:var(--f);opacity:0;text-shadow:0 1px 10px rgba(0,0,0,.5)}.pop{animation:pop .95s}@keyframes pop{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:translateY(-22px)}}
+#skip{position:fixed;right:var(--in);bottom:max(10px,env(safe-area-inset-bottom));opacity:0;pointer-events:none;transition:opacity 1s;color:rgba(244,234,214,.75);z-index:3}#skip.on{opacity:1;pointer-events:auto}
+#letter{white-space:pre-wrap;position:fixed;left:50%;top:44%;width:min(82vw,430px);padding:30px 30px 34px;background:#f3e8d0 repeating-linear-gradient(transparent 0 37px,rgba(70,110,160,.26) 37px 38px);color:#1f2a52;font:27px/38px "La Belle Aurore",cursive;transform:translate(-50%,-30%) rotate(-5deg) scale(.86);opacity:0;pointer-events:none;transition:.55s cubic-bezier(.2,.8,.2,1);box-shadow:0 24px 70px rgba(0,0,0,.55);clip-path:polygon(0 1%,100% 0,99% 99%,1% 100%)}#letter.on{opacity:1;transform:translate(-50%,-50%) rotate(-1.6deg)}
+.scr{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:max(22px,env(safe-area-inset-top)) var(--in) max(22px,env(safe-area-inset-bottom)) max(7vw,var(--in))}.scr.on{opacity:1;visibility:visible}
+.scr h1{font-weight:400;font-size:clamp(54px,13.5vmin,128px);line-height:.92;margin-bottom:.32em;max-width:5.2em;text-shadow:0 2px 34px rgba(5,7,20,.6)}
+.scr h2{font-weight:400;font-size:clamp(36px,7vmin,60px);line-height:1.05;margin-bottom:.35em}.scr button{font-size:23px;text-shadow:0 1px 12px rgba(0,0,0,.7)}.scr .mn{font-size:32px;color:var(--f)}.row{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px}.row button{font-size:18px;opacity:.85}
+#title{background:linear-gradient(90deg,rgba(5,7,16,.5),transparent 60%)}
+#pause,#chapters,#letters,#over,#privacy{background:rgba(5,7,14,.78)}#ll,#pv{overflow-y:auto;max-width:34em;width:100%;-webkit-overflow-scrolling:touch;touch-action:pan-y;flex:0 1 auto}#ll p{font:26px/1.35 "La Belle Aurore",cursive;padding:9px 0}#ll .no{font:17px/1.4 "IM Fell English",serif;opacity:.5}#pv p{padding:6px 0}
+#cl{display:flex;flex-direction:column;align-items:flex-start}#ed{font-size:clamp(60px,14vmin,120px);line-height:1}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#05070d;transition:opacity 1.6s;font-size:22px;z-index:9;text-align:center;padding:24px}#load.off{opacity:0;pointer-events:none}
+@media(max-aspect-ratio:1/1){#big{top:27%}.row{column-gap:22px;row-gap:0}.scr{justify-content:flex-end;padding-bottom:calc(7vh + env(safe-area-inset-bottom))}#title{justify-content:space-between;padding-top:calc(9vh + env(safe-area-inset-top));background:linear-gradient(rgba(5,7,16,.45),transparent 40%,transparent 60%,rgba(5,7,16,.6))}#chapters,#letters,#pause,#over,#privacy{justify-content:center}.bar{height:11vh}#cap{bottom:calc(16vh + env(safe-area-inset-bottom))}.cine #hint{bottom:calc(4vh + env(safe-area-inset-bottom))}}
+@media(max-height:430px){.scr h1{font-size:62px;margin-bottom:.15em}.scr .mn{font-size:27px}.scr button{font-size:20px;min-height:40px}#letter{top:46%;padding:18px 24px 22px}#chapters{justify-content:flex-start;overflow-y:auto}}
+@media(prefers-reduced-motion:reduce){#hint,.low .cd{animation:none}}
+</style></head><body>
+<canvas id="c" aria-label="Small Things Float, a sailing game"></canvas>
+<div class="bar t"></div><div class="bar b"></div>
+<div id="hud"><div class="tl"><div class="cd" aria-label="Flame"><div id="fl"></div></div><div><span id="n">0</span> lit<div id="sl"><i></i><i></i><i></i></div></div></div><div id="chain"></div><button id="pz" aria-label="Pause"></button></div>
+<div id="card"><span id="ct"></span></div><div id="big">Small Things Float</div>
+<div id="cap" role="status"></div><div id="hint"></div><div id="letter"><span id="lt"></span></div>
+<button id="skip">Skip</button>
+<section id="title" class="scr"><h1>Small Things Float</h1><div><button id="go" class="mn">Begin</button><br><button id="endless" hidden>The Long Night</button><div class="row" style="margin-top:0"><button id="chs">Chapters</button><button id="lts">Letters</button><button class="snd">Sound on</button><button class="calm">Motion full</button><button id="priv">Privacy</button></div></div></section>
+<section id="chapters" class="scr"><h2>Chapters</h2><div id="cl"></div><div class="row"><button class="back">Back</button></div></section>
+<section id="letters" class="scr"><h2>His letters</h2><div id="ll"></div><div class="row"><button class="back">Back</button></div></section>
+<section id="privacy" class="scr"><h2>Privacy</h2><div id="pv"><p>This game collects nothing. It has no accounts, adverts, analytics or purchases, and it never connects to the internet.</p><p>Your progress is saved on this device only. Deleting the game deletes it.</p></div><div class="row"><button class="back">Back</button></div></section>
+<section id="pause" class="scr"><h2>Resting on the water</h2><button id="res" class="mn">Carry on</button><button class="snd">Sound on</button><button class="calm">Motion full</button><button id="quit">Back to the start</button></section>
+<section id="over" class="scr"><h2>The Long Night</h2><div id="ed"></div><p id="eb"></p><button id="again" class="mn">Light it again</button><button class="back">Back</button></section>
+<section id="end" class="scr"><h2>Leave a light on for someone.</h2><p id="fin"></p><button class="back mn">Back to the water</button></section>
+<div id="load"><p>Folding the boat</p></div>
+<script type="module">/*GAME*/</script>
+</body></html>
