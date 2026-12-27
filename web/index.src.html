@@ -20,6 +20,12 @@ button:focus-visible{outline:2px solid var(--f);outline-offset:4px}button:disabl
 #card{top:24vh;font-size:clamp(38px,8.4vmin,76px);line-height:1.05;max-width:92vw}
 #big{top:50%;transform:translateY(-58%);font-size:clamp(50px,12vmin,120px);line-height:.98;max-width:92vw;transition-duration:2s}
 .on#cap,.on#hint,.on#card,.on#big{opacity:1}
+#cred{position:fixed;inset:12vh max(6vw,var(--in));display:flex;flex-direction:column;justify-content:center;pointer-events:none;opacity:0;color:#fff6e4;text-shadow:0 2px 34px rgba(10,6,14,.7),0 0 5px rgba(10,6,14,.45)}
+#cred.on{opacity:1}#cred.on.ident{animation:idn 4.2s both}#cs{font-size:clamp(23px,5.4vmin,48px);line-height:1.25;color:#fff6e4;text-shadow:0 0 2px rgba(20,10,5,.9),0 1px 12px rgba(20,10,5,.85)}#cs:empty{display:none}#cb{font-weight:400;font-size:clamp(58px,19vmin,200px);line-height:.88;text-wrap:balance;max-width:7.2em}
+#cred.on #cb{animation:psh 5s linear both}#cred.on #cs{animation:psh 5s linear both}@keyframes psh{from{transform:scale(1)}to{transform:scale(1.07)}}
+.left{align-items:flex-start}.left *{transform-origin:left}.right{align-items:flex-end;text-align:right}.right *{transform-origin:right}.mid{align-items:center;text-align:center}
+.ident{justify-content:flex-start!important}.ident #cb{font-size:15vmin;max-width:none;white-space:nowrap;color:transparent;text-shadow:none;background:linear-gradient(#a8652f,#ffd9a0 70%,#fff3da);-webkit-background-clip:text;background-clip:text;padding:.1em}
+@keyframes idn{0%,17%{opacity:0}21%{opacity:.75}24%{opacity:.35}30%{opacity:.95}36%{opacity:.8}45%,88%{opacity:1}100%{opacity:0}}
 #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}#hud.on{opacity:1}
 .tl{position:absolute;left:var(--in);top:max(18px,calc(env(safe-area-inset-top) + 6px));display:flex;gap:14px;align-items:center;font-size:22px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .cd{width:11px;height:54px;border-radius:3px 3px 1px 1px;background:rgba(244,234,214,.22);overflow:hidden;box-shadow:0 0 0 1px rgba(5,7,13,.35)}#fl{height:100%;background:linear-gradient(#ffd9a0,#ff9a3d);transform-origin:bottom}
@@ -36,14 +42,15 @@ button:focus-visible{outline:2px solid var(--f);outline-offset:4px}button:disabl
 #pause,#chapters,#letters,#over,#privacy{background:rgba(5,7,14,.78)}#ll,#pv{overflow-y:auto;max-width:34em;width:100%;-webkit-overflow-scrolling:touch;touch-action:pan-y;flex:0 1 auto}#ll p{font:26px/1.35 "La Belle Aurore",cursive;padding:9px 0}#ll .no{font:17px/1.4 "IM Fell English",serif;opacity:.5}#pv p{padding:6px 0}
 #cl{display:flex;flex-direction:column;align-items:flex-start}#ed{font-size:clamp(60px,14vmin,120px);line-height:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#05070d;transition:opacity 1.6s;font-size:22px;z-index:9;text-align:center;padding:24px}#load.off{opacity:0;pointer-events:none}
-@media(max-aspect-ratio:1/1){#big{top:27%}.row{column-gap:22px;row-gap:0}.scr{justify-content:flex-end;padding-bottom:calc(7vh + env(safe-area-inset-bottom))}#title{justify-content:space-between;padding-top:calc(9vh + env(safe-area-inset-top));background:linear-gradient(rgba(5,7,16,.45),transparent 40%,transparent 60%,rgba(5,7,16,.6))}#chapters,#letters,#pause,#over,#privacy{justify-content:center}.bar{height:11vh}#cap{bottom:calc(16vh + env(safe-area-inset-bottom))}.cine #hint{bottom:calc(4vh + env(safe-area-inset-bottom))}}
+@media(max-aspect-ratio:1/1){#cred{justify-content:flex-start;padding-top:9vh}#cb{font-size:20vw}.ident #cb{font-size:15.5vw;white-space:normal;max-width:6em}#big{top:27%}.row{column-gap:22px;row-gap:0}.scr{justify-content:flex-end;padding-bottom:calc(7vh + env(safe-area-inset-bottom))}#title{justify-content:space-between;padding-top:calc(9vh + env(safe-area-inset-top));background:linear-gradient(rgba(5,7,16,.45),transparent 40%,transparent 60%,rgba(5,7,16,.6))}#chapters,#letters,#pause,#over,#privacy{justify-content:center}.bar{height:11vh}#cap{bottom:calc(16vh + env(safe-area-inset-bottom))}.cine #hint{bottom:calc(4vh + env(safe-area-inset-bottom))}}
 @media(max-height:430px){.scr h1{font-size:62px;margin-bottom:.15em}.scr .mn{font-size:27px}.scr button{font-size:20px;min-height:40px}#letter{top:46%;padding:18px 24px 22px}#chapters{justify-content:flex-start;overflow-y:auto}}
-@media(prefers-reduced-motion:reduce){#hint,.low .cd{animation:none}}
+@media(prefers-reduced-motion:reduce){#cred *{animation:none!important}#hint,.low .cd{animation:none}}
 </style></head><body>
 <canvas id="c" aria-label="Small Things Float, a sailing game"></canvas>
 <div class="bar t"></div><div class="bar b"></div>
 <div id="hud"><div class="tl"><div class="cd" aria-label="Flame"><div id="fl"></div></div><div><span id="n">0</span> lit<div id="sl"><i></i><i></i><i></i></div></div></div><div id="chain"></div><button id="pz" aria-label="Pause"></button></div>
 <div id="card"><span id="ct"></span></div><div id="big">Small Things Float</div>
+<div id="cred"><span id="cs"></span><b id="cb"></b></div>
 <div id="cap" role="status"></div><div id="hint"></div><div id="letter"><span id="lt"></span></div>
 <button id="skip">Skip</button>
 <section id="title" class="scr"><h1>Small Things Float</h1><div><button id="go" class="mn">Begin</button><br><button id="endless" hidden>The Long Night</button><div class="row" style="margin-top:0"><button id="chs">Chapters</button><button id="lts">Letters</button><button class="snd">Sound on</button><button class="calm">Motion full</button><button id="priv">Privacy</button></div></div></section>
@@ -52,7 +59,7 @@ button:focus-visible{outline:2px solid var(--f);outline-offset:4px}button:disabl
 <section id="privacy" class="scr"><h2>Privacy</h2><div id="pv"><p>This game collects nothing. It has no accounts, adverts, analytics or purchases, and it never connects to the internet.</p><p>Your progress is saved on this device only. Deleting the game deletes it.</p></div><div class="row"><button class="back">Back</button></div></section>
 <section id="pause" class="scr"><h2>Resting on the water</h2><button id="res" class="mn">Carry on</button><button class="snd">Sound on</button><button class="calm">Motion full</button><button id="quit">Back to the start</button></section>
 <section id="over" class="scr"><h2>The Long Night</h2><div id="ed"></div><p id="eb"></p><button id="again" class="mn">Light it again</button><button class="back">Back</button></section>
-<section id="end" class="scr"><h2>Leave a light on for someone.</h2><p id="fin"></p><button class="back mn">Back to the water</button></section>
+<section id="end" class="scr"><h2>Leave a light on for someone.</h2><p id="fin"></p><p id="by" style="opacity:.75"></p><button class="back mn">Back to the water</button></section>
 <div id="load"><p>Folding the boat</p></div>
 <script type="module">/*GAME*/</script>
 </body></html>

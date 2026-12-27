@@ -1,5 +1,8 @@
 // The script and the look of each chapter. Edit the words here; nothing else needs to change.
 export const DEDICATION='For my nephew, Harzan.';
+export const CREATOR='Fouzan',STUDIO='Fouzan Productions';
+// The opening credits: [small line, big line, where on screen]
+export const OPENING=[['','Fouzan Productions','mid'],['Fouzan Productions presents','A story in five seas','left'],['starring','One paper boat','right'],['with','Every light you leave behind','left'],['and','The weather','right'],['created by','Fouzan','left']];
 export const PROLOGUE=[[1.5,4.2,'My grandad lives across the water.'],[6.2,4.4,'Every night, his light comes in through my window.'],[11,3.6,'It’s how he says goodnight.'],[18.6,3.2,'Tonight, it didn’t come.'],[23,4.4,'So I took one of his letters and folded it, the way he taught me.'],[28,3.8,'I lit the last match in the house.'],[32.6,4.6,'“Small things float,” he always said. “You’d be surprised how far.”']];
 export const CH=[
 {name:'The Harbour',len:640,speed:10.5,drain:2,dens:.8,kit:'harbour',wave:.62,

@@ -36,7 +36,9 @@ export async function init(ctx){if(C)return;C=ctx||new(window.AudioContext||wind
   // sea and wind beds
   const bed=(b,type,f,q)=>{const s=C.createBufferSource();s.buffer=b;s.loop=true;const l=C.createBiquadFilter();l.type=type;l.frequency.value=f;l.Q.value=q;const g=C.createGain();g.gain.value=0;s.connect(l);l.connect(g);g.connect(fx);s.start();return{g,l}};
   amb.sea=bed(buf.brown,'lowpass',620,.3);amb.wind=bed(buf.noise,'bandpass',420,1.4);amb.rain=bed(buf.noise,'highpass',3200,.2);
-  ready=true;if(cur&&!ctx){setV(VOL[cur]);t0=C.currentTime+.15;step=0}if(!timer&&!ctx)timer=setInterval(tick,60);if(ctx)return;ambience(...lastAmb)}
+  ready=true;done();if(cur&&!ctx){setV(VOL[cur]);t0=C.currentTime+.15;step=0}if(!timer&&!ctx)timer=setInterval(tick,60);if(ctx)return;ambience(...lastAmb)}
+let done;const loaded=new Promise(r=>done=r);
+export const whenReady=()=>Promise.race([loaded,new Promise(r=>setTimeout(r,4000))]);
 let lastAmb=[.35,.06,0];
 export function ambience(sea,wind,rain){lastAmb=[sea,wind,rain];if(!ready)return;const t=C.currentTime;amb.sea.g.gain.setTargetAtTime(sea,t,1.2);amb.wind.g.gain.setTargetAtTime(wind,t,1.2);amb.rain.g.gain.setTargetAtTime(rain,t,.8)}
 export function gust(f){if(ready){amb.wind.l.frequency.setTargetAtTime(f,C.currentTime,.4)}}
@@ -53,6 +55,11 @@ const Dm=c(38,57,62,66),A_=c(37,57,61,64),Bm=c(35,59,62,66),G=c(43,59,62,67),Em=
 const TH=[[0,69,1],[1,74,1.5],[2.5,73,.5],[3,69,1],[4,66,1.5],[5.5,67,.5],[6,69,2],[8,71,1],[9,74,1.5],[10.5,76,.5],[11,78,1],[12,76,2],[14,74,1],[15,73,1],[16,71,1],[17,74,1.5],[18.5,73,.5],[19,71,1],[20,69,1.5],[21.5,66,.5],[22,69,2],[24,67,1],[25,71,1],[26,74,1],[27,73,1],[28,74,3.5]];
 const theme=(beat,fn)=>{for(const[b,n,l]of TH)if(Math.abs(b-beat)<.01)fn(n,l)};
 const SONGS={
+ // opening credits: every shot lasts two bars and lands on a drum
+ intro:{bpm:96,ch:[Bm,Bm,G,G,D3,D3,Em,Em,FS,FS,Bm,Bm],f(s,b,t,q,x){const h=x.n,k=clamp((b-1)/9);if(b<2){if(s===0){S(x.b,t,.16,q*4,{lp:500});if(!b)P(35,t,.4)}if(b===1&&s>7&&s%2===0)D(t,.1+s*.02);return}
+   if(s===0){D(t,b%2?.5:1);S(x.b,t,.2,q*4,{atk:.04});K(h[0],t,.07+.1*k,q*4,{atk:.15});if(b%2===0){P(x.b,t,.5);P(x.b+12,t,.35)}if(b>5)K(h[2],t,.05+.1*k,q*4,{atk:.15})}
+   if(b<10||s<8){if([6,10].includes(s))D(t,.32+.2*k);if(b%2&&s>11)D(t,.2+.08*(s-11));if(s%2===0)S([x.b+12,h[0],h[2],h[1],h[2],h[0],h[1],h[2]][s/2],t,.11+.12*k,q*.24,{atk:.01,rel:.1,send:.3,pan:s%4?.4:-.4});play(buf.tick,0,t,.12+.2*k,{send:.1})}
+   if(b>=2){const m=[[0,69],[4,74],[10,73],[12,69]],n=(b%2?[[0,66],[6,67],[8,69]]:m).find(z=>z[0]===s);if(n&&b>3){S(n[1]+(b>7?12:0),t,.12+.1*k,q*1.4,{atk:.05,rel:.6});P(n[1]+12,t,.25)}}}},
  title:{bpm:58,ch:[Dm,Gm7,Bm,A_,G,D3,Em,A_],f(s,b,t,q,x){const h=x.n;if(s===0){S(x.b+12,t,.10,q*4);S(h[0],t,.07,q*4);S(h[2],t,.06,q*4,{pan:.3})}if(s%4===0){P(s?h[(s/4+b)%3]+12:x.b,t,s?.16:.28)}theme((b%8)*4+s/4,(n)=>b%16>7&&P(n+12,t,.26,{ec:.25}))}},
  harbour:{bpm:88,ch:[Dm,A_,Bm,G,Dm,D3,Em,A7],f(s,b,t,q,x,i){const h=x.n,a=[0,1,2,1,2,1,0,1];if(s===0){P(x.b,t,.34);P(x.b+12,t,.16);S(h[0],t,.085,q*4);S(h[1],t,.075,q*4,{pan:-.4});if(b>7)S(h[2]+12,t,.05*i+.02,q*4,{pan:.4})}
    if(s%2===0)P(h[a[(s/2)%8]]+(s>8?12:0),t+(s%4)*.004,.13+.05*(s%4===0),{ec:.12,pan:(s-8)*.03});if(b>7&&(s===0||s===10))D(t,.26*i);if(b>7&&s%4===2)play(buf.tick,0,t,.35*i,{send:.1});if(b>3)theme((b%8)*4+s/4,(n,l)=>{P(n+(b%16>7?12:0),t,.34);if(b>11)S(n+12,t,.09,l*q,{atk:.12,rel:.5})})}},
@@ -64,7 +71,7 @@ const SONGS={
  finale:{bpm:72,ch:[Dm,A_,Bm,Fs,G,D3,Em,A7],f(s,b,t,q,x){const h=x.n;if(s===0){S(x.b,t,.2,q*4);S(h[0],t,.12,q*4,{pan:-.4});S(h[1]+12,t,.09,q*4,{pan:.4});K(h[2],t,.12,q*4);K(h[0]+12,t,.09,q*4);P(x.b,t,.45);P(x.b-12+12,t,.3);D(t,.6)}if(s===10||s===14)D(t,.25);if(s%2===0)P(h[(s/2)%3]+12+(s>7?12:0),t,.15,{ec:.15});theme((b%8)*4+s/4,(n,l)=>{S(n+12,t,.22,l*q,{atk:.09,rel:.6});S(n,t,.13,l*q,{atk:.09,rel:.6});P(n+12,t,.36);K(n+12,t,.07,l*q,{atk:.2,rel:.8})})}},
  dawn:{bpm:62,ch:[Dm,A_,Bm,G,Dm,D3,Em,A7],f(s,b,t,q,x){const h=x.n;if(s===0){P(x.b,t,.3);if(b>3){S(x.b+12,t,.10,q*4);S(h[1],t,.07,q*4)}if(b>7){K(h[2],t,.07,q*4);S(h[0]+12,t,.05,q*4,{pan:.4})}}if(s%4===2&&b>1)P(h[(s>>2)%3]+12,t,.12,{ec:.15});theme((b%8)*4+s/4,(n,l)=>{P(n+12,t,.38,{ec:.12});if(b>7)S(n+12,t,.09,l*q,{atk:.2,rel:.8})})}}
 };
-const VOL={title:.6,harbour:.42,town:.62,whale:.55,storm:.6,dark:.8,still:.5,finale:.3,dawn:.4};
+const VOL={intro:.4,title:.6,harbour:.42,town:.62,whale:.55,storm:.6,dark:.8,still:.5,finale:.3,dawn:.4};
 function tick(until){if(!ready||!cur)return;const s=SONGS[cur],q=60/s.bpm,st=q/4,end=until||C.currentTime+.28;while(t0+step*st<end){const bar=step/16|0,x=s.ch[bar%s.ch.length],i=step%16;const t=t0+step*st;if(t>=C.currentTime-.02){if(i===0)chord=x.n;s.f(i,bar,Math.max(t,C.currentTime),q,x,level)}step++}}
 export function song(n,fade=1.2){if(n===cur)return;cur=n;step=0;if(!ready)return;const t=C.currentTime,o=[music,mv,md];o.forEach(x=>x.gain.setTargetAtTime(0,t,fade/3));setTimeout(()=>o.forEach(x=>x.disconnect()),fade*1000+2500);bus(n?VOL[n]:0);t0=t+Math.min(.9,fade*.6)}
 export function intensity(x){level=x}
